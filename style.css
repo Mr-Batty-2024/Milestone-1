@@ -195,3 +195,17 @@ button:hover, .btn:hover {
   border-radius: 4px;
   background-color: var(--bg-color);
 }
+#github-profile a {
+  color: var(--primary-neon);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+#github-profile a:hover,
+#github-profile a:focus-visible {
+  color: #ffffff;
+  background-color: rgba(0, 255, 204, 0.16);
+  outline: 2px solid var(--primary-neon);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
