@@ -172,8 +172,9 @@ button:hover, .btn:hover {
 }
 
 .style-target-box.is-highlighted {
-  border-color: var(--secondary-neon);
-  box-shadow: 0 0 12px rgba(255, 0, 127, 0.45);
+  border-color: var(--secondary-neon) !important;
+  background-color: rgba(255, 0, 127, 0.22) !important;
+  box-shadow: 0 0 16px rgba(255, 0, 127, 0.7) !important;
   font-weight: 600;
 }
 
