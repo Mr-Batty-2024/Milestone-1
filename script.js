@@ -1,82 +1,81 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const statusButton = document.querySelector('#status-toggle-btn');
+  // 1. Status toggle button
+  const statusToggleBtn = document.querySelector('#status-toggle-btn');
   const statusReadout = document.querySelector('#status-readout');
 
-  const colorInput = document.querySelector('#accent-color-input');
-  const stylePreview = document.querySelector('#style-target-box');
+  if (statusToggleBtn && statusReadout) {
+    const statuses = [
+      'Portfolio Showcase Ready',
+      'Open to Front-End & Accessibility Work',
+      'Building Interactive Web Projects'
+    ];
+    let statusIndex = 0;
 
-  const listForm = document.querySelector('#dynamic-list-form');
-  const itemInput = document.querySelector('#new-item-input');
-  const itemList = document.querySelector('#dynamic-item-list');
-
-  // 1. Update status text on click
-  const statusMessages = [
-    'Status: Portfolio Showcase Ready',
-    'Status: Exploring New Ideas',
-    'Status: DOM Interactions Active'
-  ];
-  let statusIndex = 0;
-
-  if (statusButton && statusReadout) {
-    statusButton.addEventListener('click', () => {
-      statusIndex = (statusIndex + 1) % statusMessages.length;
-      statusReadout.textContent = statusMessages[statusIndex];
+    statusToggleBtn.addEventListener('click', () => {
+      statusIndex = (statusIndex + 1) % statuses.length;
+      statusReadout.textContent = statuses[statusIndex];
     });
   }
 
-  // 2. Live style/class changes from input
-  if (colorInput && stylePreview) {
-    colorInput.addEventListener('input', () => {
-      const rawValue = colorInput.value.trim();
+  // 2. Live accent/highlight style preview
+  const accentColorInput = document.querySelector('#accent-color-input');
+  const styleTargetBox = document.querySelector('#style-target-box');
 
-      if (rawValue.toLowerCase() === 'highlight') {
-        stylePreview.classList.add('is-highlighted');
-        stylePreview.style.borderColor = '';
-        stylePreview.style.backgroundColor = '';
-      } else {
-        stylePreview.classList.remove('is-highlighted');
-        stylePreview.style.borderColor = rawValue || '';
-        stylePreview.style.backgroundColor = rawValue
-          ? `color-mix(in srgb, ${rawValue} 18%, transparent)`
-          : '';
-      }
-    });
-  }
+  if (accentColorInput && styleTargetBox) {
+    accentColorInput.addEventListener('input', () => {
+      const value = accentColorInput.value.trim();
 
-  // 3. Dynamically create and remove list items
-  if (listForm && itemInput && itemList) {
-    listForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-
-      const itemText = itemInput.value.trim();
-      if (!itemText) {
+      if (!value) {
+        styleTargetBox.classList.remove('highlight');
+        styleTargetBox.style.borderColor = '';
+        styleTargetBox.style.backgroundColor = '';
         return;
       }
 
-      const listItem = document.createElement('li');
-      listItem.className = 'dynamic-list-item';
+      if (value.toLowerCase() === 'highlight') {
+        styleTargetBox.classList.add('highlight');
+        styleTargetBox.style.borderColor = '';
+        styleTargetBox.style.backgroundColor = '';
+      } else {
+        styleTargetBox.classList.remove('highlight');
+        styleTargetBox.style.borderColor = value;
+        styleTargetBox.style.backgroundColor = '';
+      }
+    });
+  }
 
+  // 3. Dynamic item list with keyboard-accessible remove buttons
+  const dynamicListForm = document.querySelector('#dynamic-list-form');
+  const newItemInput = document.querySelector('#new-item-input');
+  const dynamicItemList = document.querySelector('#dynamic-item-list');
+
+  if (dynamicListForm && newItemInput && dynamicItemList) {
+    dynamicListForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = newItemInput.value.trim();
+      if (!text) return;
+
+      const listItem = document.createElement('li');
       const textSpan = document.createElement('span');
-      textSpan.textContent = itemText;
+      textSpan.textContent = text;
 
       const removeButton = document.createElement('button');
       removeButton.type = 'button';
-      removeButton.className = 'btn btn-secondary remove-item-btn';
       removeButton.textContent = 'Remove';
-      removeButton.setAttribute('aria-label', `Remove ${itemText}`);
+      removeButton.setAttribute('aria-label', `Remove ${text}`);
 
       removeButton.addEventListener('click', () => {
         listItem.remove();
       });
 
-      listItem.appendChild(textSpan);
-      listItem.appendChild(removeButton);
-      itemList.appendChild(listItem);
+      listItem.append(textSpan, ' ', removeButton);
+      dynamicItemList.appendChild(listItem);
 
-      itemInput.value = '';
-      itemInput.focus();
+      newItemInput.value = '';
+      newItemInput.focus();
     });
   }
+
   // 4. Contact form validation on about.html (DOM error messages, no alert())
   const contactForm = document.querySelector('.contact-form');
   const userName = document.querySelector('#user-name');
@@ -184,6 +183,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  loadGitHubProfile();
-
-                          
+loadGitHubProfile();
+});
