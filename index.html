@@ -33,39 +33,44 @@
     </section>
 <img src="portrait.jpg" alt="Matthew Hair" style="width: 220px; border-radius: 8px; border: 2px solid #00f0ff; display: block; margin: 20px auto;">
    <section>
-36       <h3>Featured Highlights</h3>
-37       <p>Short summary of core skills or recent featured work.</p>
-38     </section>
-39     <section id="dom-playground">
-40       <h2>Interactive DOM Features</h2>
-41
-42       <!-- 1. Button changes content -->
-43       <div>
-44         <p id="status-readout">Status: Portfolio Showcase Ready</p>
-45         <button id="status-toggle-btn" type="button">Change Status</button>
-46       </div>
-47
-48       <!-- 2. Style changes on input -->
-49       <div>
-50         <label for="accent-color-input">Accent color or "highlight":</label>
-51         <input id="accent-color-input" type="text" placeholder="e.g. teal, #00f0ff, or highlight" />
-52         <div id="style-target-box">Live Style Preview</div>
-53       </div>
-54
-55       <!-- 3 & 4. Dynamic list with createElement, appendChild, and item removal -->
-56       <div>
-57         <form id="dynamic-list-form">
-58           <label for="new-item-input">Add item:</label>
-59           <input id="new-item-input" type="text" placeholder="Enter list item..." required />
-60           <button type="submit">Add Item</button>
-61         </form>
-62         <ul id="dynamic-item-list"></ul>
-63       </div>
-64     </section>
-65   </main>
-66   <footer>
-67     <p>&copy; 2026 Matthew Hair. All rights reserved.</p>
-68   </footer>
-69   <script src="script.js" defer></script>
-70 </body>
-71 </html>
+       <h3>Featured Highlights</h3>
+       <p>Short summary of core skills or recent featured work.</p>
+     </section>
+     <section id="dom-playground">
+       <h2>Interactive DOM Features</h2>
+
+       <!-- 1. Button changes content -->
+       <div>
+         <p id="status-readout">Status: Portfolio Showcase Ready</p>
+         <button id="status-toggle-btn" type="button">Change Status</button>
+       </div>
+
+       <!-- 2. Style changes on input -->
+       <div>
+         <label for="accent-color-input">Accent color or "highlight":</label>
+         <input id="accent-color-input" type="text" placeholder="e.g. teal, #00f0ff, or highlight" />
+         <div id="style-target-box">Live Style Preview</div>
+       </div>
+
+       <!-- 3 & 4. Dynamic list with createElement, appendChild, and item removal -->
+       <div>
+         <form id="dynamic-list-form">
+           <label for="new-item-input">Add item:</label>
+           <input id="new-item-input" type="text" placeholder="Enter list item..." required />
+           <button type="submit">Add Item</button>
+         </form>
+         <ul id="dynamic-item-list"></ul>
+       </div>
+     </section>
+  <section id="extra-info-section">
+      <button id="toggle-details-btn" type="button" aria-expanded="false" aria-controls="featured-details-panel">Show More Details</button>
+      <div id="featured-details-panel" hidden>
+        <p>Additional workflow, accessibility, and front-end notes toggled without reloading.</p>
+      </div>
+    </section>
+   </main>
+   <footer>
+     <p>&copy; 2026 Matthew Hair. All rights reserved.</p>
+   </footer> 
+   </body>
+ </html>
