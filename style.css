@@ -229,3 +229,19 @@ main a:focus-visible {
   outline-offset: 2px;
   border-radius: 2px;
 }
+/* Distinct card styling for project items inside Selected Work */
+main article {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+main article h3 {
+  margin-top: 0;
+}
+
+main article p:last-child {
+  margin-bottom: 0;
+}
