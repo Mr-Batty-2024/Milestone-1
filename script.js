@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Status toggle button
+
   const statusToggleBtn = document.querySelector('#status-toggle-btn');
   const statusReadout = document.querySelector('#status-readout');
 
@@ -17,34 +17,38 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Live accent/highlight style preview
-  const accentColorInput = document.querySelector('#accent-color-input');
-  const styleTargetBox = document.querySelector('#style-target-box');
+const accentColorInput = document.querySelector('#accent-color-input');
+const styleTargetBox = document.querySelector('#style-target-box');
 
-  if (accentColorInput && styleTargetBox) {
-    accentColorInput.addEventListener('input', () => {
-      const value = accentColorInput.value.trim();
+if (accentColorInput && styleTargetBox) {
+  accentColorInput.addEventListener('input', () => {
+    const value = accentColorInput.value.trim();
 
-      if (!value) {
-        styleTargetBox.classList.remove('highlight');
-        styleTargetBox.style.borderColor = '';
-        styleTargetBox.style.backgroundColor = '';
-        return;
-      }
+    if (!value) {
+      styleTargetBox.classList.remove('highlight');
+      styleTargetBox.style.border = '';
+      styleTargetBox.style.borderColor = '';
+      styleTargetBox.style.backgroundColor = '';
+      styleTargetBox.style.color = '';
+      return;
+    }
 
-      if (value.toLowerCase() === 'highlight') {
-        styleTargetBox.classList.add('highlight');
-        styleTargetBox.style.borderColor = '';
-        styleTargetBox.style.backgroundColor = '';
-      } else {
-        styleTargetBox.classList.remove('highlight');
-        styleTargetBox.style.borderColor = value;
-        styleTargetBox.style.backgroundColor = '';
-      }
-    });
-  }
+    if (value.toLowerCase() === 'highlight') {
+      styleTargetBox.classList.add('highlight');
+      styleTargetBox.style.border = '2px solid #00f0ff';
+      styleTargetBox.style.backgroundColor = '#00f0ff';
+      styleTargetBox.style.color = '#071017';
+      return;
+    }
 
-  // 3. Dynamic item list with keyboard-accessible remove buttons
+    styleTargetBox.classList.remove('highlight');
+    styleTargetBox.style.backgroundColor = '';
+    styleTargetBox.style.color = '';
+    styleTargetBox.style.border = `2px solid ${value}`;
+    styleTargetBox.style.borderColor = value;
+  });
+}
+
   const dynamicListForm = document.querySelector('#dynamic-list-form');
   const newItemInput = document.querySelector('#new-item-input');
   const dynamicItemList = document.querySelector('#dynamic-item-list');
@@ -76,7 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Contact form validation on about.html (DOM error messages, no alert())
   const contactForm = document.querySelector('.contact-form');
   const userName = document.querySelector('#user-name');
   const userEmail = document.querySelector('#user-email');
@@ -144,7 +147,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Optional API fetch() with error handling for #github-profile
   const githubProfile = document.querySelector('#github-profile');
 
   async function loadGitHubProfile() {
