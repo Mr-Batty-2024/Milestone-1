@@ -214,3 +214,18 @@ button:hover, .btn:hover {
   outline: 2px solid #00ffcc;
   outline-offset: 2px;
 }
+/* High-contrast links inside main content */
+main a {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+main a:hover,
+main a:focus-visible {
+  color: #7dd3fc;
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
