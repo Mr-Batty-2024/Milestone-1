@@ -52,45 +52,34 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 2b. Add item input & list handler (keeps scroll position intact)
-  const itemInput =
-    document.querySelector("#item-input") ||
-    document.querySelector("#add-item-input");
-  const addItemBtn = document.querySelector("#add-item-btn");
-  const itemList =
-    document.querySelector("#item-list") ||
-    document.querySelector("#dynamic-list");
+  // 2b. Dynamic list form handler (#dynamic-list-form, #new-item-input, #dynamic-item-list)
+  const dynamicListForm = document.querySelector("#dynamic-list-form");
+  const newItemInput = document.querySelector("#new-item-input");
+  const dynamicItemList = document.querySelector("#dynamic-item-list");
 
-  function appendItemFromInput() {
-    if (!itemInput || !itemList) return;
-    const text = itemInput.value.trim();
+  function appendDynamicItem() {
+    if (!newItemInput || !dynamicItemList) return;
+    const text = newItemInput.value.trim();
     if (!text) return;
 
     const li = document.createElement("li");
     li.textContent = text;
-    itemList.appendChild(li);
+    dynamicItemList.appendChild(li);
 
-    itemInput.value = "";
-    if (typeof itemInput.focus === "function") {
+    newItemInput.value = "";
+    if (typeof newItemInput.focus === "function") {
       try {
-        itemInput.focus({ preventScroll: true });
+        newItemInput.focus({ preventScroll: true });
       } catch (_) {
         // Fallback for older browsers without preventScroll support
       }
     }
   }
 
-  if (addItemBtn && itemInput && itemList) {
-    addItemBtn.addEventListener("click", (event) => {
+  if (dynamicListForm && newItemInput && dynamicItemList) {
+    dynamicListForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      appendItemFromInput();
-    });
-
-    itemInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        appendItemFromInput();
-      }
+      appendDynamicItem();
     });
   }
 
