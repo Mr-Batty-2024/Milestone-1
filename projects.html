@@ -4,55 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projects | Personal Portfolio</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2300f0ff'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2300f0ff'/></svg>">
   <!-- Google Fonts Pairing: Fira Code & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
 </head>
-  <body>
-    <canvas id="bg-canvas" aria-hidden="true"></canvas>
-    <header>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <header>
     <h1>My Projects</h1>
     <nav>
       <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="projects.html">Projects</a></li>
-        <li><a href="about.html">About & Contact</a></li>
+        <li><a href="about.html">About &amp; Contact</a></li>
       </ul>
     </nav>
   </header>
-
   <main>
-   <section>
-  <h2>Selected Work</h2>
-
-  <article>
-    <h3>Batty Bites Candy Shop</h3>
-    <p>Created and manage the live storefront for Batty Bites Candy Shop, featuring categorized items like 16oz and 32oz candy and treat bins, skinny syrups and drizzle sauces, and build-your-own platters, plus shop, events, gift card, review, and contact pages.</p>
-    <p><strong>Key Features:</strong> Custom brand identity, product catalog organization, customer navigation, and email signup.</p>
-    <p><a href="https://www.battybitescandyshop.com/" target="_blank" rel="noopener noreferrer">Visit Batty Bites Candy Shop</a></p>
-  </article>
-
-  <article>
-    <h3>Personal Portfolio &amp; Interactive DOM Showcase</h3>
-    <p>Developed a multi-page web portfolio on GitHub Pages with responsive layout styling and working JavaScript DOM interactions.</p>
-    <p><strong>Tools Used:</strong> HTML5, CSS3, JavaScript, GitHub Pages</p>
-  </article>
-</section>
+    <section>
+      <h2>Selected Work</h2>
+      <div class="project-controls" role="group" aria-label="Filter projects by category">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-btn" data-filter="web" aria-pressed="false">Web &amp; UI</button>
+        <button type="button" class="filter-btn" data-filter="operations" aria-pressed="false">Operations &amp; Data</button>
+        <button type="button" class="filter-btn" data-filter="batty-bites" aria-pressed="false">Batty Bites</button>
+      </div>
+      <p id="project-filter-status" aria-live="polite">Showing all projects.</p>
+      <article data-category="batty-bites">
+        <h3>Batty Bites Candy Shop</h3>
+        <p>Created and manage the live storefront for Batty Bites Candy Shop, featuring categorized items like 16oz and 32oz candy and treat bins, skinny syrups and drizzle sauces, and build-your-own platters, plus shop, events, gift card, review, and contact pages.</p>
+        <p><strong>Key Features:</strong> Custom brand identity, product catalog organization, customer navigation, and email signup.</p>
+        <p><a href="https://www.battybitescandyshop.com/" target="_blank" rel="noopener noreferrer">Visit Batty Bites Candy Shop</a></p>
+        <button type="button" class="project-note-btn" aria-expanded="false">How I Built It</button>
+        <p class="project-note" hidden>Organized product categories, platters, and customer touchpoints so shoppers can browse quickly and reach out easily.</p>
+      </article>
+      <article data-category="web">
+        <h3>Personal Portfolio &amp; Interactive DOM Showcase</h3>
+        <p>Developed a multi-page web portfolio on GitHub Pages with responsive layout styling and working JavaScript DOM interactions.</p>
+        <p><strong>Tools Used:</strong> HTML5, CSS3, JavaScript, GitHub Pages</p>
+        <button type="button" class="project-note-btn" aria-expanded="false">How I Built It</button>
+        <p class="project-note" hidden>Built with semantic landmarks, keyboard-friendly controls, responsive breakpoints, and shared styling across pages.</p>
+      </article>
+    </section>
     <section aria-labelledby="github-api-heading">
-     <h2 id="github-api-heading">GitHub Activity</h2>
-     <div id="github-profile" aria-live="polite">
-       <p>Loading GitHub profile...</p>
-     </div>
-   </section>
+      <h2 id="github-api-heading">GitHub Activity</h2>
+      <div id="github-profile" aria-live="polite">
+        <p>Loading GitHub profile...</p>
+      </div>
+    </section>
   </main>
-
   <footer>
     <p>&copy; 2026 Matthew Hair. All rights reserved.</p>
   </footer>
-<script src="script.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
