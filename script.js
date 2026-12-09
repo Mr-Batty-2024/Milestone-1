@@ -284,3 +284,78 @@ if (bgCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) 
 
   animateNetworkPulses();
 }
+const weatherReadout = document.querySelector("#weather-readout");
+const refreshWeatherBtn = document.querySelector("#refresh-weather-btn");
+
+function describeWeatherCode(code) {
+  if (code === 0) return "Clear sky";
+  if (code <= 3) return "Partly cloudy";
+  if (code <= 48) return "Fog";
+  if (code <= 57) return "Drizzle";
+  if (code <= 67) return "Rain";
+  if (code <= 77) return "Snow";
+  if (code <= 82) return "Rain showers";
+  if (code <= 99) return "Thunderstorm";
+  return "Changing conditions";
+}
+
+async function fetchWeatherByCoords(lat, lon, sourceLabel) {
+  if (!weatherReadout) return;
+
+  weatherReadout.textContent = "Fetching live local temperature...";
+
+  try {
+    const endpoint =
+      `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}` +
+      `&longitude=${encodeURIComponent(lon)}` +
+      `&current=temperature_2m,apparent_temperature,weather_code` +
+      `&temperature_unit=fahrenheit`;
+
+    const res = await fetch(endpoint);
+    if (!res.ok) throw new Error("Weather fetch failed");
+
+    const data = await res.json();
+    const tempF = Math.round(data.current.temperature_2m);
+    const feelsLikeF = Math.round(data.current.apparent_temperature);
+    const condition = describeWeatherCode(data.current.weather_code);
+
+    weatherReadout.textContent =
+      `${sourceLabel}: ${tempF}°F (feels like ${feelsLikeF}°F) — ${condition}`;
+  } catch (error) {
+    weatherReadout.textContent =
+      "Unable to load live weather right now. Please try again.";
+  }
+}
+
+function requestViewerWeather() {
+  if (!weatherReadout) return;
+
+  if (!("geolocation" in navigator)) {
+    fetchWeatherByCoords(39.0837, -84.5086, "Covington, KY (Default Location)");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const { latitude, longitude } = position.coords;
+      fetchWeatherByCoords(latitude, longitude, "Your Location");
+    },
+    () => {
+      // Fallback when location access is denied or times out
+      fetchWeatherByCoords(39.0837, -84.5086, "Covington, KY (Location Not Shared)");
+    },
+    {
+      enableHighAccuracy: false,
+      timeout: 7000,
+      maximumAge: 300000
+    }
+  );
+}
+
+if (weatherReadout) {
+  requestViewerWeather();
+}
+
+if (refreshWeatherBtn) {
+  refreshWeatherBtn.addEventListener("click", requestViewerWeather);
+}
