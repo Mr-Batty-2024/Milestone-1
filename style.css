@@ -1,11 +1,10 @@
-/* Dark Futuristic / Cyberpunk Theme */
 :root {
-  --bg-color: #0a0b10;          /* Deep dark canvas */
-  --card-bg: #121520;           /* Slightly lighter dark background for sections */
-  --primary-neon: #00ffcc;      /* Cyber cyan/turquoise */
-  --secondary-neon: #ff007f;    /* Neon magenta/pink accent */
-  --text-color: #e0e6ed;        /* Crisp off-white text */
-  --muted-text: #8a99ad;        /* Dimmed text for subtitles/meta */
+  --bg-color: #0a0b10;          
+  --card-bg: #121520;           
+  --primary-neon: #00ffcc;      
+  --secondary-neon: #ff007f;    
+  --text-color: #e0e6ed;        
+  --muted-text: #8a99ad;        
   --font-heading: 'Fira Code', 'Courier New', monospace;
   --font-body: 'Segoe UI', Roboto, sans-serif;
 }
@@ -16,7 +15,7 @@ body {
   font-family: var(--font-body);
   margin: 0;
   padding: 0;
-  /* Subtle digital grid effect background */
+  
   background-image:
     linear-gradient(rgba(0, 255, 204, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0, 255, 204, 0.03) 1px, transparent 1px);
@@ -28,13 +27,11 @@ h1, h2, h3, h4, header, nav a {
   letter-spacing: 1px;
 }
 
-/* Headings with Neon Glow */
 h1, h2 {
   color: var(--primary-neon);
   text-shadow: 0 0 8px rgba(0, 255, 204, 0.4);
 }
 
-/* Navigation Links */
 nav a {
   color: var(--text-color);
   text-decoration: none;
@@ -50,7 +47,6 @@ nav a:hover {
   background-color: rgba(0, 255, 204, 0.05);
 }
 
-/* Containers & Cards */
 .container, section, .card {
   background: var(--card-bg);
   border: 1px solid rgba(0, 255, 204, 0.2);
@@ -58,7 +54,6 @@ nav a:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
-/* Interactive Elements & Buttons */
 button, .btn {
   background: transparent;
   color: var(--primary-neon);
@@ -76,7 +71,6 @@ button:hover, .btn:hover {
   box-shadow: 0 0 15px rgba(0, 255, 204, 0.8);
 }
 
-/* Accessible Contact Form Styles */
 .contact-form fieldset {
   border: 1px solid rgba(0, 255, 204, 0.3);
   border-radius: 6px;
@@ -120,14 +114,12 @@ button:hover, .btn:hover {
   box-shadow: 0 0 8px rgba(0, 255, 204, 0.4);
 }
 
-/* Explicit ID Selector for Rubric Compliance */
 #form-error {
   color: var(--secondary-neon);
   font-weight: 600;
   margin-top: 1rem;
 }
 
-/* Interactive DOM Playground Styles */
 .dom-playground {
   margin-top: 2rem;
   padding: 1.5rem;
@@ -214,7 +206,7 @@ button:hover, .btn:hover {
   outline: 2px solid #00ffcc;
   outline-offset: 2px;
 }
-/* High-contrast links inside main content */
+
 main a {
   color: #38bdf8;
   text-decoration: underline;
@@ -229,7 +221,7 @@ main a:focus-visible {
   outline-offset: 2px;
   border-radius: 2px;
 }
-/* Distinct card styling for project items inside Selected Work */
+
 main article {
   background-color: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -244,4 +236,42 @@ main article h3 {
 
 main article p:last-child {
   margin-bottom: 0;
+}
+.profile-figure {
+  position: relative;
+  width: 220px;
+  max-width: 100%;
+  margin: 20px auto;
+  border-radius: 8px;
+  border: 2px solid #00f0ff;
+  overflow: hidden;
+}
+
+.profile-figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.profile-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.65rem 0.75rem;
+  background-color: rgba(10, 15, 24, 0.92);
+  color: #ffffff;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.profile-figure:hover .profile-caption,
+.profile-figure:focus-within .profile-caption {
+  opacity: 1;
+  transform: translateY(0);
 }
