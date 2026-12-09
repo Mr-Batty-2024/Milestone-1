@@ -124,8 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
           typeof profile.public_repos === "number" ? profile.public_repos : 0;
         const followersCount =
           typeof profile.followers === "number" ? profile.followers : 0;
-        const profileUrl =
-          profile.html_url || "https://github.com/Mr-Batty-2024";
+        const profileUrl = profile.html_url || "https://github.com/Mr-Batty-2024";
 
         githubProfileEl.textContent = "";
 
@@ -159,9 +158,13 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   }
 
-  // 5. Geolocation + Open-Meteo local weather
+  // 5. Geolocation + Open-Meteo local weather with °F / °C toggle
   const weatherReadout = document.querySelector("#weather-readout");
   const refreshWeatherBtn = document.querySelector("#refresh-weather-btn");
+  const weatherUnitToggleBtn = document.querySelector("#weather-unit-toggle-btn");
+
+  let useCelsius = false;
+  let lastWeatherReading = null;
 
   function describeWeatherCode(code) {
     if (code === 0) return "Clear sky";
@@ -173,6 +176,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (code <= 82) return "Rain showers";
     if (code <= 99) return "Thunderstorm";
     return "Changing conditions";
+  }
+
+  function toCelsius(tempF) {
+    return Math.round(((tempF - 32) * 5) / 9);
+  }
+
+  function renderWeatherReading() {
+    if (!weatherReadout || !lastWeatherReading) return;
+
+    const { sourceLabel, tempF, feelsLikeF, condition } = lastWeatherReading;
+    if (useCelsius) {
+      weatherReadout.textContent =
+        `${sourceLabel}: ${toCelsius(tempF)}°C (feels like ${toCelsius(feelsLikeF)}°C) — ${condition}`;
+    } else {
+      weatherReadout.textContent =
+        `${sourceLabel}: ${tempF}°F (feels like ${feelsLikeF}°F) — ${condition}`;
+    }
   }
 
   async function fetchWeatherByCoords(lat, lon, sourceLabel) {
@@ -190,13 +210,16 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!res.ok) throw new Error("Weather fetch failed");
 
       const data = await res.json();
-      const tempF = Math.round(data.current.temperature_2m);
-      const feelsLikeF = Math.round(data.current.apparent_temperature);
-      const condition = describeWeatherCode(data.current.weather_code);
+      lastWeatherReading = {
+        sourceLabel,
+        tempF: Math.round(data.current.temperature_2m),
+        feelsLikeF: Math.round(data.current.apparent_temperature),
+        condition: describeWeatherCode(data.current.weather_code)
+      };
 
-      weatherReadout.textContent =
-        `${sourceLabel}: ${tempF}°F (feels like ${feelsLikeF}°F) — ${condition}`;
+      renderWeatherReading();
     } catch (error) {
+      lastWeatherReading = null;
       weatherReadout.textContent =
         "Unable to load live weather right now. Please try again.";
     }
@@ -231,6 +254,15 @@ document.addEventListener("DOMContentLoaded", () => {
         maximumAge: 300000
       }
     );
+  }
+
+  if (weatherUnitToggleBtn) {
+    weatherUnitToggleBtn.addEventListener("click", () => {
+      useCelsius = !useCelsius;
+      weatherUnitToggleBtn.setAttribute("aria-pressed", String(useCelsius));
+      weatherUnitToggleBtn.textContent = useCelsius ? "Show in °F" : "Show in °C";
+      renderWeatherReading();
+    });
   }
 
   if (weatherReadout) {
