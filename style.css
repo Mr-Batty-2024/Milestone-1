@@ -310,7 +310,16 @@ main article p:last-child {
   transition: opacity 0.2s ease, transform 0.2s ease;
   pointer-events: none;
 }
-
+.profile-figure {
+  position: relative;
+  display: block !important;
+  width: 220px !important;
+  max-width: 100% !important;
+  margin: 20px auto !important;
+  border-radius: 8px;
+  border: 2px solid #00f0ff;
+  overflow: hidden;
+}
 .profile-figure:hover .profile-caption,
 .profile-figure:focus-within .profile-caption {
   opacity: 1;
