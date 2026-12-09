@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 2. Live style preview input
+  // 2. Live style preview input (never triggers scroll jumps)
   const accentColorInput = document.querySelector("#accent-color-input");
   const styleTargetBox = document.querySelector("#style-target-box");
 
@@ -49,6 +49,48 @@ document.addEventListener("DOMContentLoaded", () => {
       styleTargetBox.classList.remove("highlight");
       styleTargetBox.style.border = "2px solid";
       styleTargetBox.style.borderColor = value;
+    });
+  }
+
+  // 2b. Add item input & list handler (keeps scroll position intact)
+  const itemInput =
+    document.querySelector("#item-input") ||
+    document.querySelector("#add-item-input");
+  const addItemBtn = document.querySelector("#add-item-btn");
+  const itemList =
+    document.querySelector("#item-list") ||
+    document.querySelector("#dynamic-list");
+
+  function appendItemFromInput() {
+    if (!itemInput || !itemList) return;
+    const text = itemInput.value.trim();
+    if (!text) return;
+
+    const li = document.createElement("li");
+    li.textContent = text;
+    itemList.appendChild(li);
+
+    itemInput.value = "";
+    if (typeof itemInput.focus === "function") {
+      try {
+        itemInput.focus({ preventScroll: true });
+      } catch (_) {
+        // Fallback for older browsers without preventScroll support
+      }
+    }
+  }
+
+  if (addItemBtn && itemInput && itemList) {
+    addItemBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      appendItemFromInput();
+    });
+
+    itemInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        appendItemFromInput();
+      }
     });
   }
 
