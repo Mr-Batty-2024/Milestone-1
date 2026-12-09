@@ -187,3 +187,39 @@ if (accentColorInput && styleTargetBox) {
 
 loadGitHubProfile();
 });
+const bgCanvas = document.getElementById("bg-canvas");
+if (bgCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const ctx = bgCanvas.getContext("2d");
+  let width = (bgCanvas.width = window.innerWidth);
+  let height = (bgCanvas.height = window.innerHeight);
+
+  const dots = Array.from({ length: 28 }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: Math.random() * 2 + 1,
+    vx: (Math.random() - 0.5) * 0.35,
+    vy: (Math.random() - 0.5) * 0.35
+  }));
+
+  window.addEventListener("resize", () => {
+    width = bgCanvas.width = window.innerWidth;
+    height = bgCanvas.height = window.innerHeight;
+  });
+
+  function animateBgDots() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "rgba(0, 240, 255, 0.45)";
+
+    for (const d of dots) {
+      d.x = (d.x + d.vx + width) % width;
+      d.y = (d.y + d.vy + height) % height;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(animateBgDots);
+  }
+
+  animateBgDots();
+}
