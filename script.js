@@ -193,33 +193,94 @@ if (bgCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) 
   let width = (bgCanvas.width = window.innerWidth);
   let height = (bgCanvas.height = window.innerHeight);
 
-  const dots = Array.from({ length: 28 }, () => ({
-    x: Math.random() * width,
-    y: Math.random() * height,
-    r: Math.random() * 2 + 1,
-    vx: (Math.random() - 0.5) * 0.35,
-    vy: (Math.random() - 0.5) * 0.35
-  }));
+  let nodes = [];
+  let wires = [];
+  let pulses = [];
+
+  function buildNetwork() {
+    const count = width < 600 ? 14 : 24;
+    const maxConn = width < 600 ? 160 : 210;
+
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 2.2
+    }));
+
+    wires = [];
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+        if (dist < maxConn) {
+          wires.push({ a: nodes[i], b: nodes[j] });
+        }
+      }
+    }
+
+    const pulseCount = width < 600 ? 10 : 18;
+    pulses = Array.from({ length: pulseCount || 1 }, () => ({
+      wireIndex: Math.floor(Math.random() * Math.max(wires.length, 1)),
+      t: Math.random(),
+      speed: 0.004 + Math.random() * 0.006
+    }));
+  }
+
+  buildNetwork();
 
   window.addEventListener("resize", () => {
     width = bgCanvas.width = window.innerWidth;
     height = bgCanvas.height = window.innerHeight;
+    buildNetwork();
   });
 
-  function animateBgDots() {
+  function animateNetworkPulses() {
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "rgba(0, 240, 255, 0.45)";
 
-    for (const d of dots) {
-      d.x = (d.x + d.vx + width) % width;
-      d.y = (d.y + d.vy + height) % height;
+    // Draw subtle network wires
+    ctx.save();
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.13)";
+    ctx.lineWidth = 1;
+    for (const w of wires) {
       ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.moveTo(w.a.x, w.a.y);
+      ctx.lineTo(w.b.x, w.b.y);
+      ctx.stroke();
+    }
+
+    // Draw network nodes
+    ctx.fillStyle = "rgba(0, 240, 255, 0.45)";
+    for (const n of nodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    requestAnimationFrame(animateBgDots);
+    // Draw glowing data packets traveling along wires
+    if (wires.length > 0) {
+      ctx.shadowColor = "#00f0ff";
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = "rgba(160, 252, 255, 0.95)";
+
+      for (const p of pulses) {
+        p.t += p.speed;
+        if (p.t > 1) {
+          p.t = 0;
+          p.wireIndex = Math.floor(Math.random() * wires.length);
+        }
+
+        const wire = wires[p.wireIndex];
+        const x = wire.a.x + (wire.b.x - wire.a.x) * p.t;
+        const y = wire.a.y + (wire.b.y - wire.a.y) * p.t;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+    requestAnimationFrame(animateNetworkPulses);
   }
 
-  animateBgDots();
+  animateNetworkPulses();
 }
