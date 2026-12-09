@@ -158,13 +158,9 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   }
 
-  // 5. Geolocation + Open-Meteo local weather with °F / °C toggle
+  // 5. Geolocation + Open-Meteo local weather
   const weatherReadout = document.querySelector("#weather-readout");
   const refreshWeatherBtn = document.querySelector("#refresh-weather-btn");
-  const weatherUnitToggleBtn = document.querySelector("#weather-unit-toggle-btn");
-
-  let useCelsius = false;
-  let lastWeatherReading = null;
 
   function describeWeatherCode(code) {
     if (code === 0) return "Clear sky";
@@ -176,23 +172,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (code <= 82) return "Rain showers";
     if (code <= 99) return "Thunderstorm";
     return "Changing conditions";
-  }
-
-  function toCelsius(tempF) {
-    return Math.round(((tempF - 32) * 5) / 9);
-  }
-
-  function renderWeatherReading() {
-    if (!weatherReadout || !lastWeatherReading) return;
-
-    const { sourceLabel, tempF, feelsLikeF, condition } = lastWeatherReading;
-    if (useCelsius) {
-      weatherReadout.textContent =
-        `${sourceLabel}: ${toCelsius(tempF)}°C (feels like ${toCelsius(feelsLikeF)}°C) — ${condition}`;
-    } else {
-      weatherReadout.textContent =
-        `${sourceLabel}: ${tempF}°F (feels like ${feelsLikeF}°F) — ${condition}`;
-    }
   }
 
   async function fetchWeatherByCoords(lat, lon, sourceLabel) {
@@ -210,16 +189,22 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!res.ok) throw new Error("Weather fetch failed");
 
       const data = await res.json();
-      lastWeatherReading = {
-        sourceLabel,
-        tempF: Math.round(data.current.temperature_2m),
-        feelsLikeF: Math.round(data.current.apparent_temperature),
-        condition: describeWeatherCode(data.current.weather_code)
-      };
+      const tempF = Math.round(data.current.temperature_2m);
+      const feelsLikeF = Math.round(data.current.apparent_temperature);
+      const condition = describeWeatherCode(data.current.weather_code);
+      const unitBtn = document.querySelector("#weather-unit-toggle-btn");
+      const showC = unitBtn && unitBtn.getAttribute("aria-pressed") === "true";
 
-      renderWeatherReading();
+      if (showC) {
+        const tempC = Math.round(((tempF - 32) * 5) / 9);
+        const feelsLikeC = Math.round(((feelsLikeF - 32) * 5) / 9);
+        weatherReadout.textContent =
+          `${sourceLabel}: ${tempC}°C (feels like ${feelsLikeC}°C) — ${condition}`;
+      } else {
+        weatherReadout.textContent =
+          `${sourceLabel}: ${tempF}°F (feels like ${feelsLikeF}°F) — ${condition}`;
+      }
     } catch (error) {
-      lastWeatherReading = null;
       weatherReadout.textContent =
         "Unable to load live weather right now. Please try again.";
     }
@@ -254,15 +239,6 @@ document.addEventListener("DOMContentLoaded", () => {
         maximumAge: 300000
       }
     );
-  }
-
-  if (weatherUnitToggleBtn) {
-    weatherUnitToggleBtn.addEventListener("click", () => {
-      useCelsius = !useCelsius;
-      weatherUnitToggleBtn.setAttribute("aria-pressed", String(useCelsius));
-      weatherUnitToggleBtn.textContent = useCelsius ? "Show in °F" : "Show in °C";
-      renderWeatherReading();
-    });
   }
 
   if (weatherReadout) {
@@ -469,4 +445,34 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   animateCircuits();
+});
+
+// Standalone °F / °C toggle handler so unit switching always works cleanly
+document.addEventListener("DOMContentLoaded", () => {
+  const unitBtn = document.querySelector("#weather-unit-toggle-btn");
+  const readout = document.querySelector("#weather-readout");
+  if (!unitBtn || !readout) return;
+
+  let showCelsius = unitBtn.getAttribute("aria-pressed") === "true";
+
+  function convertTemperatures(text, toC) {
+    return text.replace(/(-?\d+)°([FC])/g, (_, rawNum, unit) => {
+      const value = Number(rawNum);
+      if (Number.isNaN(value)) return `${rawNum}°${unit}`;
+      if (toC && unit === "F") {
+        return `${Math.round(((value - 32) * 5) / 9)}°C`;
+      }
+      if (!toC && unit === "C") {
+        return `${Math.round((value * 9) / 5 + 32)}°F`;
+      }
+      return `${value}°${unit}`;
+    });
+  }
+
+  unitBtn.addEventListener("click", () => {
+    showCelsius = !showCelsius;
+    unitBtn.setAttribute("aria-pressed", String(showCelsius));
+    unitBtn.textContent = showCelsius ? "Show in °F" : "Show in °C";
+    readout.textContent = convertTemperatures(readout.textContent || "", showCelsius);
+  });
 });
