@@ -52,13 +52,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 2b. Dynamic list form handler (#dynamic-list-form, #new-item-input, #dynamic-item-list)
+  // 2b. Dynamic list handler (#dynamic-list-form, #new-item-input, #add-item-btn, #dynamic-item-list)
   const dynamicListForm = document.querySelector("#dynamic-list-form");
+  const addItemBtn = document.querySelector("#add-item-btn");
   const newItemInput = document.querySelector("#new-item-input");
   const dynamicItemList = document.querySelector("#dynamic-item-list");
 
-  function appendDynamicItem() {
+  function appendDynamicItem(event) {
+    if (event) event.preventDefault();
     if (!newItemInput || !dynamicItemList) return;
+
     const text = newItemInput.value.trim();
     if (!text) return;
 
@@ -67,19 +70,26 @@ document.addEventListener("DOMContentLoaded", () => {
     dynamicItemList.appendChild(li);
 
     newItemInput.value = "";
-    if (typeof newItemInput.focus === "function") {
-      try {
-        newItemInput.focus({ preventScroll: true });
-      } catch (_) {
-        // Fallback for older browsers without preventScroll support
-      }
+    try {
+      newItemInput.focus({ preventScroll: true });
+    } catch (_) {
+      // Fallback for browsers without preventScroll support
     }
   }
 
-  if (dynamicListForm && newItemInput && dynamicItemList) {
-    dynamicListForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      appendDynamicItem();
+  if (dynamicListForm) {
+    dynamicListForm.addEventListener("submit", appendDynamicItem);
+  }
+
+  if (addItemBtn) {
+    addItemBtn.addEventListener("click", appendDynamicItem);
+  }
+
+  if (newItemInput) {
+    newItemInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        appendDynamicItem(event);
+      }
     });
   }
 
