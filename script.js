@@ -1,361 +1,323 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
 
-  const statusToggleBtn = document.querySelector('#status-toggle-btn');
-  const statusReadout = document.querySelector('#status-readout');
+  // 1. Status toggle DOM interaction
+  const statusToggleBtn = document.querySelector("#status-toggle-btn");
+  const statusReadout = document.querySelector("#status-readout");
 
   if (statusToggleBtn && statusReadout) {
     const statuses = [
-      'Portfolio Showcase Ready',
-      'Open to Front-End & Accessibility Work',
-      'Building Interactive Web Projects'
+      "Portfolio Showcase Ready",
+      "Open to Front-End & Accessibility Work",
+      "Building Interactive Web Projects"
     ];
     let statusIndex = 0;
 
-    statusToggleBtn.addEventListener('click', () => {
+    statusToggleBtn.addEventListener("click", () => {
       statusIndex = (statusIndex + 1) % statuses.length;
       statusReadout.textContent = statuses[statusIndex];
     });
   }
 
-const accentColorInput = document.querySelector('#accent-color-input');
-const styleTargetBox = document.querySelector('#style-target-box');
+  // 2. Live style preview input
+  const accentColorInput = document.querySelector("#accent-color-input");
+  const styleTargetBox = document.querySelector("#style-target-box");
 
-if (accentColorInput && styleTargetBox) {
-  accentColorInput.addEventListener('input', () => {
-    const value = accentColorInput.value.trim();
+  if (accentColorInput && styleTargetBox) {
+    accentColorInput.addEventListener("input", () => {
+      const value = accentColorInput.value.trim();
 
-    if (!value) {
-      styleTargetBox.classList.remove('highlight');
-      styleTargetBox.style.border = '';
-      styleTargetBox.style.borderColor = '';
-      styleTargetBox.style.backgroundColor = '';
-      styleTargetBox.style.color = '';
-      return;
-    }
+      if (!value) {
+        styleTargetBox.classList.remove("highlight");
+        styleTargetBox.style.border = "";
+        styleTargetBox.style.borderColor = "";
+        styleTargetBox.style.backgroundColor = "";
+        styleTargetBox.style.color = "";
+        return;
+      }
 
-    if (value.toLowerCase() === 'highlight') {
-      styleTargetBox.classList.add('highlight');
-      styleTargetBox.style.border = '2px solid #00f0ff';
-      styleTargetBox.style.backgroundColor = '#00f0ff';
-      styleTargetBox.style.color = '#071017';
-      return;
-    }
+      if (value.toLowerCase() === "highlight") {
+        styleTargetBox.classList.add("highlight");
+        styleTargetBox.style.border = "2px solid #00f0ff";
+        styleTargetBox.style.backgroundColor = "rgba(0, 240, 255, 0.12)";
+        styleTargetBox.style.color = "#ffffff";
+        return;
+      }
 
-    styleTargetBox.classList.remove('highlight');
-    styleTargetBox.style.backgroundColor = '';
-    styleTargetBox.style.color = '';
-    styleTargetBox.style.border = `2px solid ${value}`;
-    styleTargetBox.style.borderColor = value;
-  });
-}
+      styleTargetBox.classList.remove("highlight");
+      styleTargetBox.style.border = "2px solid";
+      styleTargetBox.style.borderColor = value;
+    });
+  }
 
-  const dynamicListForm = document.querySelector('#dynamic-list-form');
-  const newItemInput = document.querySelector('#new-item-input');
-  const dynamicItemList = document.querySelector('#dynamic-item-list');
+  // 3. Dynamic list item addition (if present)
+  const itemForm = document.querySelector("#item-form");
+  const itemInput = document.querySelector("#item-input");
+  const itemList = document.querySelector("#dynamic-item-list");
 
-  if (dynamicListForm && newItemInput && dynamicItemList) {
-    dynamicListForm.addEventListener('submit', (event) => {
+  if (itemForm && itemInput && itemList) {
+    itemForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      const text = newItemInput.value.trim();
+      const text = itemInput.value.trim();
       if (!text) return;
 
-      const listItem = document.createElement('li');
-      const textSpan = document.createElement('span');
-      textSpan.textContent = text;
-
-      const removeButton = document.createElement('button');
-      removeButton.type = 'button';
-      removeButton.textContent = 'Remove';
-      removeButton.setAttribute('aria-label', `Remove ${text}`);
-
-      removeButton.addEventListener('click', () => {
-        listItem.remove();
-      });
-
-      listItem.append(textSpan, ' ', removeButton);
-      dynamicItemList.appendChild(listItem);
-
-      newItemInput.value = '';
-      newItemInput.focus();
+      const li = document.createElement("li");
+      li.textContent = text;
+      itemList.appendChild(li);
+      itemInput.value = "";
+      itemInput.focus();
     });
   }
 
-  const contactForm = document.querySelector('.contact-form');
-  const userName = document.querySelector('#user-name');
-  const userEmail = document.querySelector('#user-email');
-  const userMessage = document.querySelector('#user-message');
-  const formError = document.querySelector('#form-error');
+  // 4. Show / hide extra details (if present)
+  const detailsBtn = document.querySelector("#show-more-btn");
+  const detailsPanel = document.querySelector("#extra-details");
 
-  function validateContactForm() {
-    if (!contactForm || !userName || !userEmail || !userMessage || !formError) {
-      return false;
-    }
-
-    const errors = [];
-
-    if (!userName.value.trim()) {
-      errors.push('Please enter your name.');
-      userName.setAttribute('aria-invalid', 'true');
-    } else {
-      userName.removeAttribute('aria-invalid');
-    }
-
-    const emailValue = userEmail.value.trim();
-    if (!emailValue || !emailValue.includes('@')) {
-      errors.push('Please enter a valid email address.');
-      userEmail.setAttribute('aria-invalid', 'true');
-    } else {
-      userEmail.removeAttribute('aria-invalid');
-    }
-
-    if (!userMessage.value.trim()) {
-      errors.push('Please enter a message.');
-      userMessage.setAttribute('aria-invalid', 'true');
-    } else {
-      userMessage.removeAttribute('aria-invalid');
-    }
-
-    if (errors.length > 0) {
-      formError.textContent = errors.join(' ');
-      formError.style.display = 'block';
-      return false;
-    }
-
-    formError.textContent = '';
-    formError.style.display = 'none';
-    return true;
-  }
-
-  if (contactForm) {
-    [userName, userEmail, userMessage].forEach((input) => {
-      if (input) {
-        input.addEventListener('input', () => {
-          if (formError && formError.style.display === 'block') {
-            validateContactForm();
-          }
-        });
-      }
-    });
-
-    contactForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (validateContactForm()) {
-        formError.textContent = '';
-        formError.style.display = 'none';
-        contactForm.reset();
+  if (detailsBtn && detailsPanel) {
+    detailsBtn.addEventListener("click", () => {
+      const isHidden = detailsPanel.hasAttribute("hidden");
+      if (isHidden) {
+        detailsPanel.removeAttribute("hidden");
+        detailsBtn.setAttribute("aria-expanded", "true");
+      } else {
+        detailsPanel.setAttribute("hidden", "");
+        detailsBtn.setAttribute("aria-expanded", "false");
       }
     });
   }
 
-  const githubProfile = document.querySelector('#github-profile');
+  // 5. Geolocation + Open-Meteo local weather
+  const weatherReadout = document.querySelector("#weather-readout");
+  const refreshWeatherBtn = document.querySelector("#refresh-weather-btn");
 
-  async function loadGitHubProfile() {
-    if (!githubProfile) return;
+  function describeWeatherCode(code) {
+    if (code === 0) return "Clear sky";
+    if (code <= 3) return "Partly cloudy";
+    if (code <= 48) return "Fog";
+    if (code <= 57) return "Drizzle";
+    if (code <= 67) return "Rain";
+    if (code <= 77) return "Snow";
+    if (code <= 82) return "Rain showers";
+    if (code <= 99) return "Thunderstorm";
+    return "Changing conditions";
+  }
+
+  async function fetchWeatherByCoords(lat, lon, sourceLabel) {
+    if (!weatherReadout) return;
+    weatherReadout.textContent = "Fetching live local temperature...";
 
     try {
-      const response = await fetch('https://api.github.com/users/Mr-Batty-2024');
-      if (!response.ok) {
-        throw new Error(`HTTP error ${response.status}`);
-      }
+      const endpoint =
+        `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}` +
+        `&longitude=${encodeURIComponent(lon)}` +
+        `&current=temperature_2m,apparent_temperature,weather_code` +
+        `&temperature_unit=fahrenheit`;
 
-      const data = await response.json();
-      githubProfile.textContent = '';
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error("Weather fetch failed");
 
-      const nameHeading = document.createElement('h3');
-      nameHeading.textContent = data.name || data.login;
+      const data = await res.json();
+      const tempF = Math.round(data.current.temperature_2m);
+      const feelsLikeF = Math.round(data.current.apparent_temperature);
+      const condition = describeWeatherCode(data.current.weather_code);
 
-      const bioText = document.createElement('p');
-      bioText.textContent = data.bio || 'Developer building accessible web applications.';
-
-      const statsText = document.createElement('p');
-      statsText.textContent = `Public repositories: ${data.public_repos} · Followers: ${data.followers}`;
-
-      const profileLink = document.createElement('a');
-      profileLink.href = data.html_url;
-      profileLink.target = '_blank';
-      profileLink.rel = 'noopener noreferrer';
-      profileLink.textContent = 'Visit GitHub Profile';
-
-      githubProfile.append(nameHeading, bioText, statsText, profileLink);
+      weatherReadout.textContent =
+        `${sourceLabel}: ${tempF}°F (feels like ${feelsLikeF}°F) — ${condition}`;
     } catch (error) {
-      githubProfile.textContent = '';
-      const errorParagraph = document.createElement('p');
-      errorParagraph.textContent = 'Could not load GitHub profile information right now.';
-      githubProfile.appendChild(errorParagraph);
+      weatherReadout.textContent =
+        "Unable to load live weather right now. Please try again.";
     }
   }
 
-loadGitHubProfile();
-});
-const bgCanvas = document.getElementById("bg-canvas");
-if (bgCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const ctx = bgCanvas.getContext("2d");
-  let width = (bgCanvas.width = window.innerWidth);
-  let height = (bgCanvas.height = window.innerHeight);
+  function requestViewerWeather() {
+    if (!weatherReadout) return;
 
+    if (!("geolocation" in navigator)) {
+      fetchWeatherByCoords(39.0837, -84.5086, "Covington, KY (Default Location)");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        fetchWeatherByCoords(
+          position.coords.latitude,
+          position.coords.longitude,
+          "Your Location"
+        );
+      },
+      () => {
+        fetchWeatherByCoords(
+          39.0837,
+          -84.5086,
+          "Covington, KY (Location Not Shared)"
+        );
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 7000,
+        maximumAge: 300000
+      }
+    );
+  }
+
+  if (weatherReadout) {
+    requestViewerWeather();
+  }
+
+  if (refreshWeatherBtn) {
+    refreshWeatherBtn.addEventListener("click", requestViewerWeather);
+  }
+
+  // 6. Interactive #bg-canvas network pulses with pointer & scroll reactivity
+  const canvas = document.querySelector("#bg-canvas");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const pointerState = {
+    x: null,
+    y: null,
+    active: false,
+    scrollBoost: 0
+  };
+
+  if (!prefersReducedMotion) {
+    window.addEventListener("pointermove", (event) => {
+      pointerState.x = event.clientX;
+      pointerState.y = event.clientY;
+      pointerState.active = true;
+    });
+
+    window.addEventListener("pointerleave", () => {
+      pointerState.active = false;
+      pointerState.x = null;
+      pointerState.y = null;
+    });
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        pointerState.scrollBoost = 1;
+      },
+      { passive: true }
+    );
+  }
+
+  let width = 0;
+  let height = 0;
   let nodes = [];
-  let wires = [];
   let pulses = [];
 
-  function buildNetwork() {
-    const count = width < 600 ? 14 : 24;
-    const maxConn = width < 600 ? 160 : 210;
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    nodes = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 2.2
+    const nodeCount = Math.max(14, Math.min(36, Math.floor((width * height) / 42000)));
+    nodes = Array.from({ length: nodeCount }, (_, idx) => ({
+      x: ((idx * 197) % Math.max(width, 1)),
+      y: ((idx * 131) % Math.max(height, 1)),
+      vx: (((idx % 5) - 2) * 0.14),
+      vy: ((((idx + 2) % 5) - 2) * 0.14)
     }));
 
-    wires = [];
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-        if (dist < maxConn) {
-          wires.push({ a: nodes[i], b: nodes[j] });
-        }
-      }
-    }
-
-    const pulseCount = width < 600 ? 10 : 18;
-    pulses = Array.from({ length: pulseCount || 1 }, () => ({
-      wireIndex: Math.floor(Math.random() * Math.max(wires.length, 1)),
-      t: Math.random(),
-      speed: 0.004 + Math.random() * 0.006
+    pulses = Array.from({ length: Math.min(10, Math.max(4, Math.floor(nodeCount / 3))) }, (_, idx) => ({
+      from: idx % nodes.length,
+      to: (idx + 2) % nodes.length,
+      t: (idx * 0.17) % 1,
+      speed: 0.004 + (idx % 3) * 0.0015
     }));
   }
 
-  buildNetwork();
-
-  window.addEventListener("resize", () => {
-    width = bgCanvas.width = window.innerWidth;
-    height = bgCanvas.height = window.innerHeight;
-    buildNetwork();
-  });
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
 
   function animateNetworkPulses() {
     ctx.clearRect(0, 0, width, height);
 
-    // Draw subtle network wires
+    if (!prefersReducedMotion && pointerState.scrollBoost > 0.01) {
+      pointerState.scrollBoost *= 0.92;
+    }
+
+    const speedMultiplier = prefersReducedMotion
+      ? 1
+      : 1 + pointerState.scrollBoost * 0.75 + (pointerState.active ? 0.2 : 0);
+
     ctx.save();
-    ctx.strokeStyle = "rgba(0, 240, 255, 0.13)";
-    ctx.lineWidth = 1;
-    for (const w of wires) {
-      ctx.beginPath();
-      ctx.moveTo(w.a.x, w.a.y);
-      ctx.lineTo(w.b.x, w.b.y);
-      ctx.stroke();
-    }
+    ctx.shadowColor = "#00f0ff";
+    ctx.shadowBlur = 8;
 
-    // Draw network nodes
-    ctx.fillStyle = "rgba(0, 240, 255, 0.45)";
-    for (const n of nodes) {
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // Draw subtle network links
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      if (!prefersReducedMotion) {
+        a.x += a.vx * speedMultiplier;
+        a.y += a.vy * speedMultiplier;
 
-    // Draw glowing data packets traveling along wires
-    if (wires.length > 0) {
-      ctx.shadowColor = "#00f0ff";
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = "rgba(160, 252, 255, 0.95)";
-
-      for (const p of pulses) {
-        p.t += p.speed;
-        if (p.t > 1) {
-          p.t = 0;
-          p.wireIndex = Math.floor(Math.random() * wires.length);
+        if (pointerState.active && pointerState.x !== null && pointerState.y !== null) {
+          const dx = pointerState.x - a.x;
+          const dy = pointerState.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < 180) {
+            a.x += (dx / dist) * 0.35;
+            a.y += (dy / dist) * 0.35;
+          }
         }
 
-        const wire = wires[p.wireIndex];
-        const x = wire.a.x + (wire.b.x - wire.a.x) * p.t;
-        const y = wire.a.y + (wire.b.y - wire.a.y) * p.t;
+        if (a.x < 0 || a.x > width) a.vx *= -1;
+        if (a.y < 0 || a.y > height) a.vy *= -1;
+      }
 
-        ctx.beginPath();
-        ctx.arc(x, y, 2.8, 0, Math.PI * 2);
-        ctx.fill();
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < 150) {
+          ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - dist / 150) * 0.18})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
       }
     }
 
+    // Draw traveling pulses
+    for (const p of pulses) {
+      p.t += p.speed * speedMultiplier;
+      if (p.t > 1) {
+        p.t = 0;
+        p.from = p.to;
+        p.to = (p.to + 1 + (Math.floor(p.speed * 1000) % Math.max(1, nodes.length - 1))) % nodes.length;
+      }
+
+      const start = nodes[p.from];
+      const end = nodes[p.to];
+      if (!start || !end) continue;
+
+      const px = start.x + (end.x - start.x) * p.t;
+      const py = start.y + (end.y - start.y) * p.t;
+
+      ctx.fillStyle = "rgba(0, 240, 255, 0.85)";
+      ctx.beginPath();
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.restore();
-    requestAnimationFrame(animateNetworkPulses);
+
+    if (!prefersReducedMotion) {
+      window.requestAnimationFrame(animateNetworkPulses);
+    }
   }
 
   animateNetworkPulses();
-}
-const weatherReadout = document.querySelector("#weather-readout");
-const refreshWeatherBtn = document.querySelector("#refresh-weather-btn");
-
-function describeWeatherCode(code) {
-  if (code === 0) return "Clear sky";
-  if (code <= 3) return "Partly cloudy";
-  if (code <= 48) return "Fog";
-  if (code <= 57) return "Drizzle";
-  if (code <= 67) return "Rain";
-  if (code <= 77) return "Snow";
-  if (code <= 82) return "Rain showers";
-  if (code <= 99) return "Thunderstorm";
-  return "Changing conditions";
-}
-
-async function fetchWeatherByCoords(lat, lon, sourceLabel) {
-  if (!weatherReadout) return;
-
-  weatherReadout.textContent = "Fetching live local temperature...";
-
-  try {
-    const endpoint =
-      `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}` +
-      `&longitude=${encodeURIComponent(lon)}` +
-      `&current=temperature_2m,apparent_temperature,weather_code` +
-      `&temperature_unit=fahrenheit`;
-
-    const res = await fetch(endpoint);
-    if (!res.ok) throw new Error("Weather fetch failed");
-
-    const data = await res.json();
-    const tempF = Math.round(data.current.temperature_2m);
-    const feelsLikeF = Math.round(data.current.apparent_temperature);
-    const condition = describeWeatherCode(data.current.weather_code);
-
-    weatherReadout.textContent =
-      `${sourceLabel}: ${tempF}°F (feels like ${feelsLikeF}°F) — ${condition}`;
-  } catch (error) {
-    weatherReadout.textContent =
-      "Unable to load live weather right now. Please try again.";
-  }
-}
-
-function requestViewerWeather() {
-  if (!weatherReadout) return;
-
-  if (!("geolocation" in navigator)) {
-    fetchWeatherByCoords(39.0837, -84.5086, "Covington, KY (Default Location)");
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      const { latitude, longitude } = position.coords;
-      fetchWeatherByCoords(latitude, longitude, "Your Location");
-    },
-    () => {
-      // Fallback when location access is denied or times out
-      fetchWeatherByCoords(39.0837, -84.5086, "Covington, KY (Location Not Shared)");
-    },
-    {
-      enableHighAccuracy: false,
-      timeout: 7000,
-      maximumAge: 300000
-    }
-  );
-}
-
-if (weatherReadout) {
-  requestViewerWeather();
-}
-
-if (refreshWeatherBtn) {
-  refreshWeatherBtn.addEventListener("click", requestViewerWeather);
-}
+});
