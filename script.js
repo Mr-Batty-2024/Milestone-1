@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
     refreshWeatherBtn.addEventListener("click", requestViewerWeather);
   }
 
-  // 6. High-activity #bg-canvas network wires & data pulses
+  // 6. Circuit traces + glowing pulse lights along paths
   const canvas = document.querySelector("#bg-canvas");
   if (!canvas) return;
 
@@ -208,10 +208,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let width = 0;
   let height = 0;
-  let nodes = [];
+  let traces = [];
   let pulses = [];
 
-  function resizeCanvas() {
+  function buildCircuitTraces() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
@@ -221,153 +221,152 @@ document.addEventListener("DOMContentLoaded", () => {
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const nodeCount = Math.max(
-      28,
-      Math.min(72, Math.floor((width * height) / 18000))
-    );
+    const grid = 64;
+    const cols = Math.max(4, Math.floor(width / grid));
+    const rows = Math.max(4, Math.floor(height / grid));
+    traces = [];
 
-    nodes = Array.from({ length: nodeCount }, (_, idx) => {
-      const angle = ((idx * 137.5) % 360) * (Math.PI / 180);
-      const speedMag = 0.35 + (idx % 4) * 0.14;
-      return {
-        x: (idx * 211) % Math.max(width, 1),
-        y: (idx * 157) % Math.max(height, 1),
-        vx: Math.cos(angle) * speedMag,
-        vy: Math.sin(angle) * speedMag,
-        radius: 1.8 + (idx % 3) * 0.7
-      };
+    const pathCount = Math.max(10, Math.min(24, Math.floor((cols * rows) / 14)));
+
+    for (let p = 0; p < pathCount; p++) {
+      let c = (p * 3 + 1) % cols;
+      let r = (p * 5 + 2) % rows;
+      const points = [{ x: c * grid, y: r * grid }];
+      const segments = 4 + (p % 4);
+
+      for (let s = 0; s < segments; s++) {
+        const dir = (p + s) % 4;
+        const stepLen = 1 + ((p + s * 2) % 3);
+
+        if (dir === 0) c = Math.min(cols, c + stepLen);
+        else if (dir === 1) r = Math.min(rows, r + stepLen);
+        else if (dir === 2) c = Math.max(0, c - stepLen);
+        else r = Math.max(0, r - stepLen);
+
+        const nextPt = { x: c * grid, y: r * grid };
+        const prevPt = points[points.length - 1];
+        if (nextPt.x !== prevPt.x || nextPt.y !== prevPt.y) {
+          points.push(nextPt);
+        }
+      }
+
+      if (points.length >= 2) {
+        traces.push(points);
+      }
+    }
+
+    pulses = traces.flatMap((pts, traceIdx) => {
+      const countForTrace = traceIdx % 2 === 0 ? 2 : 1;
+      return Array.from({ length: countForTrace }, (_, k) => ({
+        traceIdx,
+        segIdx: 0,
+        t: ((traceIdx * 0.23 + k * 0.5) % 1),
+        speed: 0.018 + ((traceIdx + k) % 4) * 0.006,
+        reverse: k === 1
+      }));
     });
-
-    const pulseCount = Math.max(
-      14,
-      Math.min(36, Math.floor(nodeCount * 0.65))
-    );
-
-    pulses = Array.from({ length: pulseCount }, (_, idx) => ({
-      from: idx % nodes.length,
-      to: (idx * 3 + 2) % nodes.length,
-      t: (idx * 0.13) % 1,
-      speed: 0.011 + (idx % 5) * 0.0045
-    }));
   }
 
-  resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
+  buildCircuitTraces();
+  window.addEventListener("resize", buildCircuitTraces);
 
-  function animateNetworkPulses() {
+  function getPointAtProgress(pts, segIdx, t, reverse) {
+    const ordered = reverse ? [...pts].reverse() : pts;
+    const safeSeg = Math.min(segIdx, ordered.length - 2);
+    const a = ordered[safeSeg];
+    const b = ordered[safeSeg + 1];
+    return {
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t
+    };
+  }
+
+  function animateCircuits() {
     ctx.clearRect(0, 0, width, height);
 
     if (!prefersReducedMotion && pointerState.scrollBoost > 0.01) {
       pointerState.scrollBoost *= 0.93;
     }
 
-    const motionBoost = prefersReducedMotion
+    const speedBoost = prefersReducedMotion
       ? 1
-      : 1 + pointerState.scrollBoost * 0.85 + (pointerState.active ? 0.25 : 0);
+      : 1 + pointerState.scrollBoost * 0.9 + (pointerState.active ? 0.25 : 0);
 
     ctx.save();
     ctx.shadowColor = "#00f0ff";
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 10;
 
-    const maxLinkDist = 210;
+    // Draw circuit traces and terminal pads
+    for (let i = 0; i < traces.length; i++) {
+      const pts = traces[i];
+      let nearPointer = false;
 
-    // Update & draw nodes + network wires
-    for (let i = 0; i < nodes.length; i++) {
-      const a = nodes[i];
-
-      if (!prefersReducedMotion) {
-        a.x += a.vx * motionBoost;
-        a.y += a.vy * motionBoost;
-
-        if (
-          pointerState.active &&
-          pointerState.x !== null &&
-          pointerState.y !== null
-        ) {
-          const dx = pointerState.x - a.x;
-          const dy = pointerState.y - a.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 1 && dist < 220) {
-            a.x += (dx / dist) * 0.85;
-            a.y += (dy / dist) * 0.85;
+      if (pointerState.active && pointerState.x !== null && pointerState.y !== null) {
+        for (const pt of pts) {
+          if (Math.hypot(pt.x - pointerState.x, pt.y - pointerState.y) < 160) {
+            nearPointer = true;
+            break;
           }
-        }
-
-        if (a.x < 0) {
-          a.x = 0;
-          a.vx *= -1;
-        } else if (a.x > width) {
-          a.x = width;
-          a.vx *= -1;
-        }
-
-        if (a.y < 0) {
-          a.y = 0;
-          a.vy *= -1;
-        } else if (a.y > height) {
-          a.y = height;
-          a.vy *= -1;
         }
       }
 
-      ctx.fillStyle = "rgba(0, 240, 255, 0.72)";
+      ctx.strokeStyle = nearPointer
+        ? "rgba(0, 240, 255, 0.55)"
+        : "rgba(0, 240, 255, 0.22)";
+      ctx.lineWidth = nearPointer ? 2 : 1.35;
       ctx.beginPath();
-      ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let idx = 1; idx < pts.length; idx++) {
+        ctx.lineTo(pts[idx].x, pts[idx].y);
+      }
+      ctx.stroke();
 
-      for (let j = i + 1; j < nodes.length; j++) {
-        const b = nodes[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        if (dist < maxLinkDist) {
-          const alpha = (1 - dist / maxLinkDist) * 0.34;
-          ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 1.15;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        }
+      // Draw node pads at bends/endpoints
+      for (let idx = 0; idx < pts.length; idx++) {
+        const pt = pts[idx];
+        ctx.fillStyle = "rgba(0, 240, 255, 0.65)";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, idx === 0 || idx === pts.length - 1 ? 3 : 2, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
-    // Draw fast glowing data packets moving along node paths
-    for (const p of pulses) {
+    // Move and draw glowing pulse lights along the circuit segments
+    for (const pulse of pulses) {
+      const pts = traces[pulse.traceIdx];
+      if (!pts || pts.length < 2) continue;
+
+      const totalSegs = pts.length - 1;
       if (!prefersReducedMotion) {
-        p.t += p.speed * motionBoost;
-        if (p.t >= 1) {
-          p.t = 0;
-          p.from = p.to;
-          p.to =
-            (p.to + 2 + (Math.floor(p.speed * 1000) % Math.max(1, nodes.length - 1))) %
-            nodes.length;
+        pulse.t += pulse.speed * speedBoost;
+        while (pulse.t >= 1) {
+          pulse.t -= 1;
+          pulse.segIdx = (pulse.segIdx + 1) % totalSegs;
         }
       }
 
-      const start = nodes[p.from];
-      const end = nodes[p.to];
-      if (!start || !end) continue;
+      const pos = getPointAtProgress(pts, pulse.segIdx, pulse.t, pulse.reverse);
 
-      const px = start.x + (end.x - start.x) * p.t;
-      const py = start.y + (end.y - start.y) * p.t;
-
+      ctx.shadowBlur = 16;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(px, py, 3.1, 0, Math.PI * 2);
+      ctx.arc(pos.x, pos.y, 3.4, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(0, 240, 255, 0.9)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.95)";
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.arc(pos.x, pos.y, 6.2, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.shadowBlur = 10;
     }
 
     ctx.restore();
 
     if (!prefersReducedMotion) {
-      window.requestAnimationFrame(animateNetworkPulses);
+      window.requestAnimationFrame(animateCircuits);
     }
   }
 
-  animateNetworkPulses();
+  animateCircuits();
 });
