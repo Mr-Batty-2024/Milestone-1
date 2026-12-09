@@ -52,43 +52,60 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 3. Dynamic list item addition (if present)
-  const itemForm = document.querySelector("#item-form");
-  const itemInput = document.querySelector("#item-input");
-  const itemList = document.querySelector("#dynamic-item-list");
+  // 3. Project category filters & expandable "How I Built It" notes
+  const filterButtons = document.querySelectorAll(".filter-btn");
+  const projectCards = document.querySelectorAll("[data-category]");
+  const filterStatus = document.querySelector("#project-filter-status");
 
-  if (itemForm && itemInput && itemList) {
-    itemForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const text = itemInput.value.trim();
-      if (!text) return;
+  if (filterButtons.length > 0 && projectCards.length > 0) {
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selected = btn.getAttribute("data-filter") || "all";
 
-      const li = document.createElement("li");
-      li.textContent = text;
-      itemList.appendChild(li);
-      itemInput.value = "";
-      itemInput.focus();
+        filterButtons.forEach((otherBtn) => {
+          otherBtn.setAttribute(
+            "aria-pressed",
+            otherBtn === btn ? "true" : "false"
+          );
+        });
+
+        let visibleCount = 0;
+        projectCards.forEach((card) => {
+          const category = card.getAttribute("data-category");
+          const matches = selected === "all" || category === selected;
+          card.hidden = !matches;
+          if (matches) visibleCount += 1;
+        });
+
+        if (filterStatus) {
+          const label = btn.textContent ? btn.textContent.trim() : selected;
+          filterStatus.textContent =
+            selected === "all"
+              ? `Showing all ${visibleCount} projects.`
+              : `Showing ${visibleCount} project(s) in ${label}.`;
+        }
+      });
     });
   }
 
-  // 4. Show / hide extra details (if present)
-  const detailsBtn = document.querySelector("#show-more-btn");
-  const detailsPanel = document.querySelector("#extra-details");
+  const noteButtons = document.querySelectorAll(".project-note-btn");
+  noteButtons.forEach((noteBtn) => {
+    noteBtn.addEventListener("click", () => {
+      const notePanel = noteBtn.nextElementSibling;
+      if (!notePanel || !notePanel.classList.contains("project-note")) return;
 
-  if (detailsBtn && detailsPanel) {
-    detailsBtn.addEventListener("click", () => {
-      const isHidden = detailsPanel.hasAttribute("hidden");
+      const isHidden = notePanel.hasAttribute("hidden");
       if (isHidden) {
-        detailsPanel.removeAttribute("hidden");
-        detailsBtn.setAttribute("aria-expanded", "true");
+        notePanel.removeAttribute("hidden");
+        noteBtn.setAttribute("aria-expanded", "true");
       } else {
-        detailsPanel.setAttribute("hidden", "");
-        detailsBtn.setAttribute("aria-expanded", "false");
+        notePanel.setAttribute("hidden", "");
+        noteBtn.setAttribute("aria-expanded", "false");
       }
     });
-  }
+  });
 
-  // 5. Geolocation + Open-Meteo local weather
+  // 4. Geolocation + Open-Meteo local weather
   const weatherReadout = document.querySelector("#weather-readout");
   const refreshWeatherBtn = document.querySelector("#refresh-weather-btn");
 
@@ -170,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
     refreshWeatherBtn.addEventListener("click", requestViewerWeather);
   }
 
-  // 6. Circuit traces + glowing pulse lights along paths
+  // 5. Circuit traces + glowing pulse lights along paths
   const canvas = document.querySelector("#bg-canvas");
   if (!canvas) return;
 
@@ -296,7 +313,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.shadowColor = "#00f0ff";
     ctx.shadowBlur = 10;
 
-    // Draw circuit traces and terminal pads
     for (let i = 0; i < traces.length; i++) {
       const pts = traces[i];
       let nearPointer = false;
@@ -321,7 +337,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       ctx.stroke();
 
-      // Draw node pads at bends/endpoints
       for (let idx = 0; idx < pts.length; idx++) {
         const pt = pts[idx];
         ctx.fillStyle = "rgba(0, 240, 255, 0.65)";
@@ -331,7 +346,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // Move and draw glowing pulse lights along the circuit segments
     for (const pulse of pulses) {
       const pts = traces[pulse.traceIdx];
       if (!pts || pts.length < 2) continue;
