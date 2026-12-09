@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
     refreshWeatherBtn.addEventListener("click", requestViewerWeather);
   }
 
-  // 6. Interactive #bg-canvas network pulses with pointer & scroll reactivity
+  // 6. High-activity #bg-canvas network wires & data pulses
   const canvas = document.querySelector("#bg-canvas");
   if (!canvas) return;
 
@@ -221,19 +221,33 @@ document.addEventListener("DOMContentLoaded", () => {
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const nodeCount = Math.max(14, Math.min(36, Math.floor((width * height) / 42000)));
-    nodes = Array.from({ length: nodeCount }, (_, idx) => ({
-      x: ((idx * 197) % Math.max(width, 1)),
-      y: ((idx * 131) % Math.max(height, 1)),
-      vx: (((idx % 5) - 2) * 0.14),
-      vy: ((((idx + 2) % 5) - 2) * 0.14)
-    }));
+    const nodeCount = Math.max(
+      28,
+      Math.min(72, Math.floor((width * height) / 18000))
+    );
 
-    pulses = Array.from({ length: Math.min(10, Math.max(4, Math.floor(nodeCount / 3))) }, (_, idx) => ({
+    nodes = Array.from({ length: nodeCount }, (_, idx) => {
+      const angle = ((idx * 137.5) % 360) * (Math.PI / 180);
+      const speedMag = 0.35 + (idx % 4) * 0.14;
+      return {
+        x: (idx * 211) % Math.max(width, 1),
+        y: (idx * 157) % Math.max(height, 1),
+        vx: Math.cos(angle) * speedMag,
+        vy: Math.sin(angle) * speedMag,
+        radius: 1.8 + (idx % 3) * 0.7
+      };
+    });
+
+    const pulseCount = Math.max(
+      14,
+      Math.min(36, Math.floor(nodeCount * 0.65))
+    );
+
+    pulses = Array.from({ length: pulseCount }, (_, idx) => ({
       from: idx % nodes.length,
-      to: (idx + 2) % nodes.length,
-      t: (idx * 0.17) % 1,
-      speed: 0.004 + (idx % 3) * 0.0015
+      to: (idx * 3 + 2) % nodes.length,
+      t: (idx * 0.13) % 1,
+      speed: 0.011 + (idx % 5) * 0.0045
     }));
   }
 
@@ -244,44 +258,70 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.clearRect(0, 0, width, height);
 
     if (!prefersReducedMotion && pointerState.scrollBoost > 0.01) {
-      pointerState.scrollBoost *= 0.92;
+      pointerState.scrollBoost *= 0.93;
     }
 
-    const speedMultiplier = prefersReducedMotion
+    const motionBoost = prefersReducedMotion
       ? 1
-      : 1 + pointerState.scrollBoost * 0.75 + (pointerState.active ? 0.2 : 0);
+      : 1 + pointerState.scrollBoost * 0.85 + (pointerState.active ? 0.25 : 0);
 
     ctx.save();
     ctx.shadowColor = "#00f0ff";
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = 12;
 
-    // Draw subtle network links
+    const maxLinkDist = 210;
+
+    // Update & draw nodes + network wires
     for (let i = 0; i < nodes.length; i++) {
       const a = nodes[i];
-      if (!prefersReducedMotion) {
-        a.x += a.vx * speedMultiplier;
-        a.y += a.vy * speedMultiplier;
 
-        if (pointerState.active && pointerState.x !== null && pointerState.y !== null) {
+      if (!prefersReducedMotion) {
+        a.x += a.vx * motionBoost;
+        a.y += a.vy * motionBoost;
+
+        if (
+          pointerState.active &&
+          pointerState.x !== null &&
+          pointerState.y !== null
+        ) {
           const dx = pointerState.x - a.x;
           const dy = pointerState.y - a.y;
           const dist = Math.hypot(dx, dy);
-          if (dist > 1 && dist < 180) {
-            a.x += (dx / dist) * 0.35;
-            a.y += (dy / dist) * 0.35;
+          if (dist > 1 && dist < 220) {
+            a.x += (dx / dist) * 0.85;
+            a.y += (dy / dist) * 0.85;
           }
         }
 
-        if (a.x < 0 || a.x > width) a.vx *= -1;
-        if (a.y < 0 || a.y > height) a.vy *= -1;
+        if (a.x < 0) {
+          a.x = 0;
+          a.vx *= -1;
+        } else if (a.x > width) {
+          a.x = width;
+          a.vx *= -1;
+        }
+
+        if (a.y < 0) {
+          a.y = 0;
+          a.vy *= -1;
+        } else if (a.y > height) {
+          a.y = height;
+          a.vy *= -1;
+        }
       }
+
+      ctx.fillStyle = "rgba(0, 240, 255, 0.72)";
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
+      ctx.fill();
 
       for (let j = i + 1; j < nodes.length; j++) {
         const b = nodes[j];
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        if (dist < 150) {
-          ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - dist / 150) * 0.18})`;
-          ctx.lineWidth = 1;
+        if (dist < maxLinkDist) {
+          const alpha = (1 - dist / maxLinkDist) * 0.34;
+          ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.15;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
@@ -290,13 +330,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // Draw traveling pulses
+    // Draw fast glowing data packets moving along node paths
     for (const p of pulses) {
-      p.t += p.speed * speedMultiplier;
-      if (p.t > 1) {
-        p.t = 0;
-        p.from = p.to;
-        p.to = (p.to + 1 + (Math.floor(p.speed * 1000) % Math.max(1, nodes.length - 1))) % nodes.length;
+      if (!prefersReducedMotion) {
+        p.t += p.speed * motionBoost;
+        if (p.t >= 1) {
+          p.t = 0;
+          p.from = p.to;
+          p.to =
+            (p.to + 2 + (Math.floor(p.speed * 1000) % Math.max(1, nodes.length - 1))) %
+            nodes.length;
+        }
       }
 
       const start = nodes[p.from];
@@ -306,10 +350,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const px = start.x + (end.x - start.x) * p.t;
       const py = start.y + (end.y - start.y) * p.t;
 
-      ctx.fillStyle = "rgba(0, 240, 255, 0.85)";
+      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.arc(px, py, 3.1, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.9)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     ctx.restore();
