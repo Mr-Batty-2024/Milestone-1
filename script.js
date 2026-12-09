@@ -105,7 +105,61 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 4. Geolocation + Open-Meteo local weather
+  // 4. GitHub profile loader (#github-profile)
+  const githubProfileEl = document.querySelector("#github-profile");
+
+  if (githubProfileEl) {
+    fetch("https://api.github.com/users/Mr-Batty-2024")
+      .then((res) => {
+        if (!res.ok) throw new Error("GitHub API request failed");
+        return res.json();
+      })
+      .then((profile) => {
+        const login = profile.login || "Mr-Batty-2024";
+        const displayName = profile.name || login;
+        const bioText =
+          profile.bio ||
+          "IT student building web projects, interactive interfaces, and accessible experiences.";
+        const repoCount =
+          typeof profile.public_repos === "number" ? profile.public_repos : 0;
+        const followersCount =
+          typeof profile.followers === "number" ? profile.followers : 0;
+        const profileUrl =
+          profile.html_url || "https://github.com/Mr-Batty-2024";
+
+        githubProfileEl.textContent = "";
+
+        const heading = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = `${displayName} (@${login})`;
+        heading.appendChild(strong);
+
+        const bio = document.createElement("p");
+        bio.textContent = bioText;
+
+        const stats = document.createElement("p");
+        stats.textContent = `Public Repositories: ${repoCount} | Followers: ${followersCount}`;
+
+        const linkPara = document.createElement("p");
+        const link = document.createElement("a");
+        link.href = profileUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View GitHub Profile";
+        linkPara.appendChild(link);
+
+        githubProfileEl.append(heading, bio, stats, linkPara);
+      })
+      .catch(() => {
+        githubProfileEl.textContent = "";
+        const fallback = document.createElement("p");
+        fallback.textContent =
+          "GitHub profile details could not be loaded right now. Visit github.com/Mr-Batty-2024 directly.";
+        githubProfileEl.appendChild(fallback);
+      });
+  }
+
+  // 5. Geolocation + Open-Meteo local weather
   const weatherReadout = document.querySelector("#weather-readout");
   const refreshWeatherBtn = document.querySelector("#refresh-weather-btn");
 
@@ -187,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
     refreshWeatherBtn.addEventListener("click", requestViewerWeather);
   }
 
-  // 5. Circuit traces + glowing pulse lights along paths
+  // 6. Circuit traces + glowing pulse lights along paths
   const canvas = document.querySelector("#bg-canvas");
   if (!canvas) return;
 
