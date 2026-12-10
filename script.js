@@ -66,7 +66,24 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!text) return;
 
     const li = document.createElement("li");
-    li.textContent = text;
+
+    const itemText = document.createElement("span");
+    itemText.textContent = text;
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.setAttribute("aria-label", `Delete ${text}`);
+    deleteBtn.addEventListener("click", () => {
+      li.remove();
+      try {
+        newItemInput.focus({ preventScroll: true });
+      } catch (_) {
+        // Fallback for browsers without preventScroll support
+      }
+    });
+
+    li.append(itemText, deleteBtn);
     dynamicItemList.appendChild(li);
 
     newItemInput.value = "";
